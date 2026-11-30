@@ -1,5 +1,5 @@
 # Default arguments
-ARG teamcityAgentImage='teamcity-agent:2026.1.6-linux'
+ARG teamcityAgentImage='teamcity-agent:2026.1.7-linux'
 
 # The list of required arguments
 # ARG teamcityAgentImage
