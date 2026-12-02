@@ -5,9 +5,9 @@
 This is an official [JetBrains TeamCity](https://www.jetbrains.com/teamcity/) build agent image.
 
 <img src="https://raw.githubusercontent.com/JetBrains/teamcity-docker-images/master/docs/media/GitHub.png" height="20" align="center"/> More details about tags and components are 
-[here](https://github.com/JetBrains/teamcity-docker-images/blob/master/context/generated/teamcity-agent.md) .
+[here](https://github.com/JetBrains/teamcity-docker-images/blob/master/context/generated/teamcity-agent.md).
 
-The [TeamCity build agent](https://www.jetbrains.com/help/teamcity/build-agent.html) connects to the TeamCity server and spawns the actual build processes.
+The [TeamCity build agent](https://www.jetbrains.com/help/teamcity/install-and-start-teamcity-agents.html) connects to the TeamCity server and spawns the actual build processes.
 You can use the ```jetbrains/teamcity-server``` image to run a TeamCity server. To learn how you can start the TeamCity server together with agents in one go, see these [Docker Compose samples](https://github.com/JetBrains/teamcity-docker-samples).
 
 This image adds a TeamCity agent suitable for Java development. It is based on ```jetbrains/teamcity-minimal-agent``` but gives you more benefits, e.g. 
@@ -16,6 +16,26 @@ This image adds a TeamCity agent suitable for Java development. It is based on `
 * more bundled build tools
 * 'docker-in-docker' on Linux
 
+## Tag Semantics
+
+Starting from 2026.3, each TeamCity release is published under a revision tag and a version tag:
+
+| Tag | Example | Semantics |
+|---|---|---|
+| `<version>-r<revision>` | `2026.3-r1` | Immutable. Always refers to the same image. |
+| `<version>` | `2026.3` | Mutable. Refers to the latest revision of that version. |
+| `latest` | `latest` | Mutable. Refers to the latest revision of the latest release. |
+
+A new revision is published when the image changes but TeamCity does not, for example to update operating system packages, the bundled JDK, or build tools with security fixes. All revisions of a version contain the same TeamCity build. Revisions start at `r0`: `2026.3-r0`, `2026.3-r1`, and so on.
+
+A version tag only moves between revisions of that version: `2026.3` never moves to `2026.3.1`.
+
+Platform-specific tags follow the same rules: `2026.3-r1-linux` is immutable, while `2026.3-linux` moves to each new revision.
+
+The multi-architecture `-linux-sudo` and `-windowsservercore` tags work the same way: `2026.3-r1-linux-sudo` is immutable, while `2026.3-linux-sudo` and `latest-linux-sudo` move to each new revision.
+
+Use a version tag to receive image updates when you pull. Use a revision tag to keep the image unchanged until you decide to move to a newer revision.
+
 ## How to Use This Image
 
 Pull the TeamCity image from the Docker Hub Repository: 
@@ -23,8 +43,7 @@ Pull the TeamCity image from the Docker Hub Repository:
 jetbrains/teamcity-agent
 ```  
 &nbsp;
-and use the following command to start a container with TeamCity agent running inside 
-
+and use the following command to start a container with a TeamCity agent running inside 
 a Linux container:
 
 ```
@@ -40,45 +59,45 @@ docker run -e SERVER_URL="<url to TeamCity server>"
     jetbrains/teamcity-agent
 ```
 &nbsp;
-where `<url to TeamCity server>` is the full URL for TeamCity server, accessible by the agent. Note that "localhost" will generally not work as it will refer to the "localhost" inside the container.  
+where `<url to TeamCity server>` is the full URL of the TeamCity server, accessible by the agent. Note that "localhost" will generally not work as it will refer to the "localhost" inside the container.  
 `<path to agent config folder>` is the host machine directory to serve as the TeamCity agent config directory. We recommend providing this binding in order to persist the agent configuration, e.g. authorization on the server. Note that you should map a different folder for every new agent you create.
 
-Since version 2020.1, TeamCity agent Docker images __run under a non-root user__. Refer to our [upgrade notes](https://www.jetbrains.com/help/teamcity/upgrade-notes.html#UpgradeNotes-AgentDockerimagesrunundernon-rootuser) for information on possible affected use cases.
+Since version 2020.1, TeamCity agent Docker images __run under a non-root user__. Refer to our [upgrade notes](https://www.jetbrains.com/help/teamcity/upgrade-notes.html#Agent+Docker+images+run+under+non-root+user) for information on possible affected use cases.
 
-When you run the agent for the first time, you should authorize it via the TeamCity server UI: go to the **Unauthorized Agents** page in your browser. See [more details](https://www.jetbrains.com/help/teamcity/build-agent.html).
-All information about agent authorization is stored in the agent's configuration folder. If you stop the container with the agent and then start a new one with the same config folder, the agent's name and  authorization state will be preserved.
+When you run the agent for the first time, you should authorize it via the TeamCity server UI: go to the **Unauthorized Agents** page in your browser. See [more details](https://www.jetbrains.com/help/teamcity/install-and-start-teamcity-agents.html).
+All information about agent authorization is stored in the agent's configuration folder. If you stop the container with the agent and then start a new one with the same config folder, the agent's name and authorization state will be preserved.
 
-A TeamCity agent does not need manual upgrade: it will upgrade itself automatically on connecting to a server.
+A TeamCity agent does not need a manual upgrade: it will upgrade itself automatically on connecting to a server.
 
 ### Agent Image Environment Variables
 
-- `SERVER_URL` – URL of the TeamCity server agent will connect to
+- `SERVER_URL` – URL of the TeamCity server the agent will connect to
 - `AGENT_NAME` – (optional) Name of the agent in TeamCity UI, autogenerated if omitted
-- `AGENT_TOKEN` – (optional) Agent authorization token, if unset, the agent should be [authorized](https://www.jetbrains.com/help/teamcity/build-agent.html#BuildAgent-BuildAgentStatus) via TeamCity UI.
+- `AGENT_TOKEN` – (optional) Agent authorization token. If unset, the agent should be [authorized](https://www.jetbrains.com/help/teamcity/install-and-start-teamcity-agents.html#Build+Agent+Statuses) via the TeamCity UI.
 - `AGENT_STOP_MODE` – (optional, Linux-only) Controls how the agent stops when the container receives a stop signal: `force` (default) cancels the running build, `graceful` waits for it to finish, and `kill` immediately terminates the agent process. For graceful shutdown, set the container's stop timeout long enough for the build to finish. The Linux default is 10 seconds. Use Docker's `--stop-timeout` option to change it.
-- `OWN_ADDRESS` – (optional, Linux-only) IP address build agent binds to, autodetected  
-- `OWN_PORT` – (optional, Linux-only) Port build agent binds to, 9090 by default
+- `OWN_ADDRESS` – (optional, Linux-only) IP address the build agent binds to, autodetected  
+- `OWN_PORT` – (optional, Linux-only) Port the build agent binds to, 9090 by default
 - `DOCKER_IN_DOCKER` – (optional, Linux-only) Run Docker within Docker. If the host does not have _nftables_ and uses legacy _iptables_, please add `DOCKER_IPTABLES_LEGACY=1` to switch to legacy iptables mode.
 
 ### Preserving Checkout Directories Between Builds
 
-When build agent container is restarted, it re-checkouts sources for the builds. 
+When the build agent container is restarted, it checks out the sources for the builds again. 
 
-To avoid this, you should pass a couple of additional options to preserve build agent state between restarts: 
+To avoid this, you should pass a couple of additional options to preserve the build agent state between restarts: 
 
   1. Preserve checked out sources (`-v /opt/buildagent/work:/opt/buildagent/work`)
   2. Keep internal build agent caches (`-v /opt/buildagent/system:/opt/buildagent/system`)
   
-You can use other than `/opt/buildagent/` source path prefix on the host machine unless you're going to use Docker Wrapper via `docker.sock` (see below). 
+You can use a source path prefix other than `/opt/buildagent/` on the host machine unless you're going to use Docker Wrapper via `docker.sock` (see below). 
 
 ### Running Builds Which Require Docker
 
 You have two options if you need a docker daemon available inside your builds.
 
-One is to use docker server from the host, which starts teamcity agent container (docker-out-of-docker). 
-Another is to run a docker server inside teamcity agent container (docker-in-docker).  
+One is to use the docker server of the host that starts the teamcity agent container (docker-out-of-docker). 
+Another is to run a docker server inside the teamcity agent container (docker-in-docker).  
 
-**NOTE:** both of these options require extra trust to your builds, as a build may get
+**NOTE:** both of these options require extra trust in your builds, as a build may get
 **root access** to the host where the TeamCity agent container is running. 
 Read more about [Docker security at OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html) and review the [TeamCity security notes](https://www.jetbrains.com/help/teamcity/security-notes.html).  
                
@@ -86,7 +105,7 @@ Read more about [Docker security at OWASP](https://cheatsheetseries.owasp.org/ch
 
 This is the approach of passing docker socket into the started agent, with the `-v /var/run/docker.sock:/var/run/docker.sock` volume parameter.
 
-In this case you will benefit from the docker caches shared between the host and all your containers but there is a security concern: your build might actually harm your host Docker, so use it at your own risk 
+In this case you will benefit from the docker caches shared between the host and all your containers, but there is a security concern: your build might actually harm your host Docker, so use it at your own risk.
 
 ```
 docker run -e SERVER_URL="<url to TeamCity server>"  \
@@ -101,18 +120,18 @@ docker run -e SERVER_URL="<url to TeamCity server>"  \
     jetbrains/teamcity-agent
 ```
 
-Volume options starting with `-v /opt/buildagent/` are required if you want to use [Docker Wrapper](https://www.jetbrains.com/help/teamcity/docker-wrapper.html) on this build agent. 
+Volume options starting with `-v /opt/buildagent/` are required if you want to use [Docker Wrapper](https://www.jetbrains.com/help/teamcity/container-wrapper.html) on this build agent. 
 Without them, the corresponding builds with the enabled docker wrapper (for the Command Line, Maven, Ant, Gradle, .NET, and PowerShell runners) will not work. Unfortunately, using several docker-based build agents from the same host is not possible.
 
-If you omit these options, you can run several build agents (you need to specify different `<path to agent config folder>` paths for them), but [Docker Wrapper](https://www.jetbrains.com/help/teamcity/docker-wrapper.html) won't work on such agents. 
+If you omit these options, you can run several build agents (you need to specify different `<path to agent config folder>` paths for them), but [Docker Wrapper](https://www.jetbrains.com/help/teamcity/container-wrapper.html) won't work on such agents. 
 
-The problem is, that multiple agent containers would use the same (`/opt/buildagent/*`) directories as they are mounted from the host machine to the agent container and that the docker wrapper mounts the directories from the host to the nested docker wrapper container. And, you cannot use multiple agent containers with *different paths* on the host as the docker wrapper would still try to map the paths as they are in the agent container, but from the host machine to the nested docker wrapper container. To make several agents work with docker wrapper and docker.sock option, one have to build different teamcity-agent docker images with different paths of teamcity-agent installation inside those images (like `/opt/buildagentN`), and start those images with corresponding parameters like `-v /opt/buildagent1/work:/opt/buildagent1/work` etc.
+The problem is that multiple agent containers would use the same (`/opt/buildagent/*`) directories as they are mounted from the host machine to the agent container and that the docker wrapper mounts the directories from the host to the nested docker wrapper container. And you cannot use multiple agent containers with *different paths* on the host as the docker wrapper would still try to map the paths as they are in the agent container, but from the host machine to the nested docker wrapper container. To make several agents work with the docker wrapper and the docker.sock option, one has to build different teamcity-agent docker images with different paths of teamcity-agent installation inside those images (like `/opt/buildagentN`), and start those images with corresponding parameters like `-v /opt/buildagent1/work:/opt/buildagent1/work` etc.
 
 #### Starting docker server inside agent container
 
-With this option teamcity agent container starts its own new Docker daemon.
+With this option, the teamcity agent container starts its own new Docker daemon.
 
-In this case the container should be run with the **—-privileged** flag, which is also risky from the security perspective. 
+In this case, the container should be run with the **--privileged** flag, which is also risky from the security perspective. 
 
 With this approach, you have to use a TeamCity agent image with the `-linux-sudo` tag suffix:
 
@@ -122,7 +141,7 @@ docker run -e SERVER_URL="<url to TeamCity server>"  \
     -v <path to agent config folder>:/data/teamcity_agent/conf \
     -v docker_volumes:/var/lib/docker \
     --privileged -e DOCKER_IN_DOCKER=start \    
-    jetbrains/teamcity-agent:2023.11-linux-sudo
+    jetbrains/teamcity-agent:latest-linux-sudo
 ```
 
 The option `-v docker_volumes:/var/lib/docker` is related to the case when the `aufs` filesystem is used and when a build agent is started from a Windows machine ([related issue](https://youtrack.jetbrains.com/issue/TW-52939)).   
@@ -130,7 +149,7 @@ If you want to start several build agents, you need to specify different volumes
 
 ### Windows Containers Limitations
 
-The details on the known problems in Windows containers are available in the [TeamCity documentation](https://www.jetbrains.com/help/teamcity/known-issues.html#KnownIssues-WindowsDockerContainers).
+The details on the known problems in Windows containers are available in the [TeamCity documentation](https://www.jetbrains.com/help/teamcity/known-issues.html#Windows+Docker+Containers).
 
 ## Customization
 
@@ -153,7 +172,7 @@ docker exec -it my-customized-agent bash
 
 4. Exit and [create a new image](https://docs.docker.com/engine/reference/commandline/commit/) from the container:
 ```
-docker commit my-customized-agent <the registry where you what to store the image>
+docker commit my-customized-agent <the registry where you want to store the image>
 ```
 
 
@@ -185,7 +204,7 @@ sudo apt-key adv --fetch-keys https://package.perforce.com/perforce.pubkey
 
 ## Feedback
 
-Report issues of suggestions to the official TeamCity [issue tracker](https://youtrack.jetbrains.com/issues/TW).
+Report issues or suggestions to the official TeamCity [issue tracker](https://youtrack.jetbrains.com/issues/TW).
 
 ## Other TeamCity Images
 * [TeamCity Server](https://hub.docker.com/r/jetbrains/teamcity-server/)

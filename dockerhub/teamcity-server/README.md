@@ -6,6 +6,24 @@ This is an official [JetBrains TeamCity](https://www.jetbrains.com/teamcity/) se
 
 <img src="https://raw.githubusercontent.com/JetBrains/teamcity-docker-images/master/docs/media/GitHub.png" height="20" align="center"/> More details about tags and components are [here](https://github.com/JetBrains/teamcity-docker-images/blob/master/context/generated/teamcity-server.md).
 
+## Tag Semantics
+
+Starting from 2026.3, each TeamCity release is published under a revision tag and a version tag:
+
+| Tag | Example | Semantics |
+|---|---|---|
+| `<version>-r<revision>` | `2026.3-r1` | Immutable. Always refers to the same image. |
+| `<version>` | `2026.3` | Mutable. Refers to the latest revision of that version. |
+| `latest` | `latest` | Mutable. Refers to the latest revision of the latest release. |
+
+A new revision is published when the image changes but TeamCity does not, for example to update operating system packages or the bundled JDK with security fixes. All revisions of a version contain the same TeamCity build. Revisions start at `r0`: `2026.3-r0`, `2026.3-r1`, and so on.
+
+A version tag only moves between revisions of that version: `2026.3` never moves to `2026.3.1`.
+
+Platform-specific tags follow the same rules: `2026.3-r1-linux` is immutable, while `2026.3-linux` moves to each new revision.
+
+Use a version tag to receive image updates when you pull. Use a revision tag to keep the image unchanged until you decide to move to a newer revision.
+
 ## How to Use This Image
 
 First, pull the image from the Docker Hub Repository
@@ -15,7 +33,7 @@ First, pull the image from the Docker Hub Repository
  
 ### Linux container
 
-Use the following command to start a container with TeamCity server
+Use the following command to start a container with the TeamCity server:
 
 
 
@@ -28,13 +46,13 @@ docker run --name teamcity-server-instance  \
 ```  
 where
 
- - **\<path-to-data-directory>** is the host machine directory to serve as the [TeamCity Data Directory](https://www.jetbrains.com/help/teamcity/teamcity-data-directory.html) where TeamCity stores project settings and build results. Pass an empty directory for the brand new start. If the mapping is not set, you will lose all the TeamCity settings on the container shutdown.
- - **\<path-to-logs-directory>** is the host machine directory to store the TeamCity server logs. The mapping can be omitted, but then the logs will be lost on container shutdown which will make issues investigation impossible.
+ - **\<path-to-data-directory>** is the host machine directory to serve as the [TeamCity Data Directory](https://www.jetbrains.com/help/teamcity/teamcity-data-directory.html) where TeamCity stores project settings and build results. Pass an empty directory for a brand-new start. If the mapping is not set, you will lose all the TeamCity settings on container shutdown.
+ - **\<path-to-logs-directory>** is the host machine directory to store the TeamCity server logs. The mapping can be omitted, but then the logs will be lost on container shutdown, which will make investigating issues impossible.
 
-Due to security reasons, by default, the container is launched under `user 1000`.
+For security reasons, by default, the container is launched under `user 1000`.
 If you need root permissions (`user 0`), a corresponding configuration key could be passed to Docker - `docker run ... --user 0 ... jetbrains/teamcity-server`.
 
-Please, note that the running of Docker Containers under `root` user impose potential security vulnerabilities, including privilege escalation, thus a strong security assessment of the environment 
+Please note that running Docker containers under the `root` user imposes potential security vulnerabilities, including privilege escalation, so a thorough security assessment of the environment 
 is recommended prior to the start-up.
 
 
@@ -79,12 +97,12 @@ docker run --name teamcity-server-instance  \
 
 #### Alternative Tomcat configuration
 
-TeamCity has Tomcat J2EE server under the hood, and if you need to provide an alternative configuration for the TomCat, you can use extra parameter
+TeamCity has a Tomcat J2EE server under the hood. If you need to provide an alternative configuration for Tomcat, you can use an extra parameter:
 ```
 -v /alternative/path/to/conf:/opt/teamcity/conf 
 ```
 
-To get a sample of the current contents of the Tomcat's `conf` directory, use the [`docker cp`](https://docs.docker.com/engine/reference/commandline/cp/) command.
+To get a sample of the current contents of Tomcat's `conf` directory, use the [`docker cp`](https://docs.docker.com/engine/reference/commandline/cp/) command.
 
 ### Windows container
 
@@ -110,14 +128,14 @@ docker run --memory="6g" --cpus=4 -e TEAMCITY_SERVER_MEM_OPTS="-Xmx3g -XX:MaxPer
     jetbrains/teamcity-server
 ```
 
-The details on the known problems in Windows containers are available in the [TeamCity documentation](https://www.jetbrains.com/help/teamcity/known-issues.html#KnownIssues-WindowsDockerContainers).
+The details on the known problems in Windows containers are available in the [TeamCity documentation](https://www.jetbrains.com/help/teamcity/known-issues.html#Windows+Docker+Containers).
 
 ### Database
 
-TeamCity stores set of users and build results in an SQL database in addition to the Data Directory.
+TeamCity stores a set of users and build results in an SQL database in addition to the Data Directory.
 By default, the TeamCity server uses an internal database stored on the file system under the data directory. However, production use requires an [external database](https://www.jetbrains.com/help/teamcity/set-up-external-database.html).
 
-To use the server for production, make sure to review and apply the [recommendations](https://www.jetbrains.com/help/teamcity/installing-and-configuring-the-teamcity-server.html#InstallingandConfiguringtheTeamCityServer-ConfiguringServerforProductionUse).
+To use the server for production, make sure to review and apply the [recommendations](https://www.jetbrains.com/help/teamcity/configure-server-installation.html#Configuring+Server+for+Production+Use).
 
 ### Build agents
 
@@ -149,14 +167,14 @@ docker run -it --name teamcity-server-instance  \
 ```  
 &nbsp;
 
-Be sure to keep all the local system paths the same with the main server start command.
+Be sure to keep all the local system paths the same as in the main server start command.
 
 To change the context of the TeamCity app inside a Tomcat container, pass `-e TEAMCITY_CONTEXT=/context` to the `docker run` command. The default one is `ROOT`, meaning that the server would be available at `http://host/`.
 
 ## Upgrading TeamCity
 
-Make sure to check the generic TeamCity [upgrade instructions](https://www.jetbrains.com/help/teamcity/upgrade.html).
-If you made no changes to the container, you can just stop the running container, pull a newer version of the image and the server in it via the usual command.
+Make sure to check the generic TeamCity [upgrade instructions](https://www.jetbrains.com/help/teamcity/upgrading-teamcity-server-and-agents.html).
+If you made no changes to the container, you can just stop the running container, pull a newer version of the image, and start the server in it with the usual command.
 If you changed the image, you will need to replicate the changes to the new TeamCity server image. In general, use Docker common sense to perform the upgrade.
 
 ## License
@@ -188,7 +206,7 @@ sudo apt-key adv --fetch-keys https://package.perforce.com/perforce.pubkey
 
 ## Feedback
 
-Report issues of suggestions to the official TeamCity [issue tracker](https://youtrack.jetbrains.com/issues/TW).
+Report issues or suggestions to the official TeamCity [issue tracker](https://youtrack.jetbrains.com/issues/TW).
 
 ## Other TeamCity Images
 * [Minimal Build Agent](https://hub.docker.com/r/jetbrains/teamcity-minimal-agent/)

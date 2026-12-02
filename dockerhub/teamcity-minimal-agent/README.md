@@ -6,10 +6,28 @@ This is an official [JetBrains TeamCity](https://www.jetbrains.com/teamcity/) mi
 
 <img src="https://raw.githubusercontent.com/JetBrains/teamcity-docker-images/master/docs/media/GitHub.png" height="20" align="center"/> More details about tags and components are [here](https://github.com/JetBrains/teamcity-docker-images/blob/master/context/generated/teamcity-minimal-agent.md).
 
-The [TeamCity build agent](https://www.jetbrains.com/help/teamcity/build-agent.html) connects to the TeamCity server and spawns the actual build processes.
+The [TeamCity build agent](https://www.jetbrains.com/help/teamcity/install-and-start-teamcity-agents.html) connects to the TeamCity server and spawns the actual build processes.
 You can use the ```jetbrains/teamcity-server``` image to run a TeamCity server. To learn how you can start the TeamCity server together with agents in one go, see these [Docker Compose samples](https://github.com/JetBrains/teamcity-docker-samples).
 
-This minimal image adds just a  TeamCity agent without any tools like VCS clients, etc. It is suitable for simple builds and can serve as a base for your custom images. For Java or .NET development we recommend using the default build agent image [jetbrains/teamcity-agent](https://hub.docker.com/r/jetbrains/teamcity-agent/).
+This minimal image adds just a TeamCity agent without any tools like VCS clients, etc. It is suitable for simple builds and can serve as a base for your custom images. For Java or .NET development we recommend using the default build agent image [jetbrains/teamcity-agent](https://hub.docker.com/r/jetbrains/teamcity-agent/).
+
+## Tag Semantics
+
+Starting from 2026.3, each TeamCity release is published under a revision tag and a version tag:
+
+| Tag | Example | Semantics |
+|---|---|---|
+| `<version>-r<revision>` | `2026.3-r1` | Immutable. Always refers to the same image. |
+| `<version>` | `2026.3` | Mutable. Refers to the latest revision of that version. |
+| `latest` | `latest` | Mutable. Refers to the latest revision of the latest release. |
+
+A new revision is published when the image changes but TeamCity does not, for example to update operating system packages or the bundled JDK with security fixes. All revisions of a version contain the same TeamCity build. Revisions start at `r0`: `2026.3-r0`, `2026.3-r1`, and so on.
+
+A version tag only moves between revisions of that version: `2026.3` never moves to `2026.3.1`.
+
+Platform-specific tags follow the same rules: `2026.3-r1-linux` is immutable, while `2026.3-linux` moves to each new revision.
+
+Use a version tag to receive image updates when you pull. Use a revision tag to keep the image unchanged until you decide to move to a newer revision.
 
 ## How to Use This Image
 
@@ -19,7 +37,7 @@ Pull the TeamCity minimal image from the Docker Hub Repository:
 jetbrains/teamcity-minimal-agent
 ``` 
 &nbsp;
-and use the following command to start a container with TeamCity agent running inside 
+and use the following command to start a container with a TeamCity agent running inside 
 a Linux container:
 
 ```
@@ -34,29 +52,29 @@ docker run -e SERVER_URL="<url to TeamCity server>"
     -v <path to agent config folder>:C:/BuildAgent/conf      
     jetbrains/teamcity-minimal-agent
 ```
-where `<url to TeamCity server>` is the full URL for TeamCity server, accessible by the agent. Note that `localhost` will not generally not work as it will refer to the `localhost` inside the container.
+where `<url to TeamCity server>` is the full URL of the TeamCity server, accessible by the agent. Note that `localhost` will generally not work as it will refer to the `localhost` inside the container.
 `<path to agent config folder>` is the host machine directory to serve as the TeamCity agent config directory. We recommend providing this binding in order to persist the agent configuration, e.g. authorization on the server. Note that you should map a different folder for every new agent you create.
     
-Since version 2020.1, TeamCity agent Docker images __run under a non-root user__. Refer to our [upgrade notes](https://www.jetbrains.com/help/teamcity/upgrade-notes.html#UpgradeNotes-AgentDockerimagesrunundernon-rootuser) for information on possible affected use cases.
+Since version 2020.1, TeamCity agent Docker images __run under a non-root user__. Refer to our [upgrade notes](https://www.jetbrains.com/help/teamcity/upgrade-notes.html#Agent+Docker+images+run+under+non-root+user) for information on possible affected use cases.
 
-When you run the agent for the first time, you should authorize it via the TeamCity server UI: go to the **Unauthorized Agents** page in your browser. See [more details](https://www.jetbrains.com/help/teamcity/build-agent.html).
+When you run the agent for the first time, you should authorize it via the TeamCity server UI: go to the **Unauthorized Agents** page in your browser. See [more details](https://www.jetbrains.com/help/teamcity/install-and-start-teamcity-agents.html).
 
-All information about agent authorization is stored in agent's configuration folder. If you stop the container with the agent and then start a new one with the same config folder, the agent's name and authorization state will be preserved.
+All information about agent authorization is stored in the agent's configuration folder. If you stop the container with the agent and then start a new one with the same config folder, the agent's name and authorization state will be preserved.
 
-TeamCity agent does not need manual upgrade: it will upgrade itself automatically on connecting to an upgraded server.
+A TeamCity agent does not need a manual upgrade: it will upgrade itself automatically on connecting to an upgraded server.
 
 ### Agent Image Environment Variables
 
-- **SERVER_URL** - URL of the TeamCity server agent will connect to
+- **SERVER_URL** - URL of the TeamCity server the agent will connect to
 - **AGENT_NAME** - (optional) Name of the agent in TeamCity UI, autogenerated if omitted
-- **AGENT_TOKEN** - (optional) Agent authorization token, if unset, the agent should be [authorized](https://www.jetbrains.com/help/teamcity/build-agent.html#BuildAgent-BuildAgentStatus) via TeamCity UI.
+- **AGENT_TOKEN** - (optional) Agent authorization token. If unset, the agent should be [authorized](https://www.jetbrains.com/help/teamcity/install-and-start-teamcity-agents.html#Build+Agent+Statuses) via the TeamCity UI.
 - **AGENT_STOP_MODE** - (optional, Linux-only) Controls how the agent stops when the container receives a stop signal: force (default) cancels the running build, graceful waits for it to finish, and kill immediately terminates the agent process. For graceful shutdown, set the container's stop timeout long enough for the build to finish. The Linux default is 10 seconds. Use Docker's `--stop-timeout` option to change it.
-- **OWN_ADDRESS** - (optional, linux only) IP address build agent binds to, autodetected  
-- **OWN_PORT** - (optional, linux only) Port build agent binds to, 9090 by default  
+- **OWN_ADDRESS** - (optional, linux only) IP address the build agent binds to, autodetected  
+- **OWN_PORT** - (optional, linux only) Port the build agent binds to, 9090 by default  
 
 ### Windows Containers Limitations
 
-The details on the known problems in Windows containers are available in the [TeamCity documentation](https://www.jetbrains.com/help/teamcity/known-issues.html#KnownIssues-WindowsDockerContainers).
+The details on the known problems in Windows containers are available in the [TeamCity documentation](https://www.jetbrains.com/help/teamcity/known-issues.html#Windows+Docker+Containers).
  
 ## Customization
 
@@ -78,7 +96,7 @@ docker exec -it my-customized-agent bash
 3. Please make any required adjustments as needed
 4. Exit and [create a new image](https://docs.docker.com/engine/reference/commandline/commit/) from the container
 ```
-docker commit my-customized-agent <the registry where you what to store the image>
+docker commit my-customized-agent <the registry where you want to store the image>
 ```
 
 ## License
@@ -110,7 +128,7 @@ sudo apt-key adv --fetch-keys https://package.perforce.com/perforce.pubkey
 
 ## Feedback
 
-Report issues of suggestions to the official TeamCity [issue tracker](https://youtrack.jetbrains.com/issues/TW).
+Report issues or suggestions to the official TeamCity [issue tracker](https://youtrack.jetbrains.com/issues/TW).
 
 ## Other TeamCity Images
 * [TeamCity Server](https://hub.docker.com/r/jetbrains/teamcity-server/)
