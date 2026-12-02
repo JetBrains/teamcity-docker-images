@@ -6,6 +6,24 @@ This is an official [JetBrains TeamCity](https://www.jetbrains.com/teamcity/) se
 
 <img src="https://raw.githubusercontent.com/JetBrains/teamcity-docker-images/master/docs/media/GitHub.png" height="20" align="center"/> More details about tags and components are [here](https://github.com/JetBrains/teamcity-docker-images/blob/master/context/generated/teamcity-server.md).
 
+## Tag Semantics
+
+Starting from 2026.3, each TeamCity release is published under a revision tag and a version tag:
+
+| Tag | Example | Semantics |
+|---|---|---|
+| `<version>-r<revision>` | `2026.3-r1` | Immutable. Always refers to the same image. |
+| `<version>` | `2026.3` | Mutable. Refers to the latest revision of that version. |
+| `latest` | `latest` | Mutable. Refers to the latest revision of the latest release. |
+
+A new revision is published when the image changes but TeamCity does not, for example to update operating system packages or the bundled JDK with security fixes. All revisions of a version contain the same TeamCity build. Revisions start at `r0`: `2026.3-r0`, `2026.3-r1`, and so on.
+
+A version tag only moves between revisions of that version: `2026.3` never moves to `2026.3.1`.
+
+Platform-specific tags follow the same rules: `2026.3-r1-linux` is immutable, while `2026.3-linux` moves to each new revision.
+
+Use a version tag to receive image updates when you pull. Use a revision tag to keep the image unchanged until you decide to move to a newer revision.
+
 ## How to Use This Image
 
 First, pull the image from the Docker Hub Repository

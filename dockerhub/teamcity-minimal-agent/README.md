@@ -11,6 +11,24 @@ You can use the ```jetbrains/teamcity-server``` image to run a TeamCity server. 
 
 This minimal image adds just a  TeamCity agent without any tools like VCS clients, etc. It is suitable for simple builds and can serve as a base for your custom images. For Java or .NET development we recommend using the default build agent image [jetbrains/teamcity-agent](https://hub.docker.com/r/jetbrains/teamcity-agent/).
 
+## Tag Semantics
+
+Starting from 2026.3, each TeamCity release is published under a revision tag and a version tag:
+
+| Tag | Example | Semantics |
+|---|---|---|
+| `<version>-r<revision>` | `2026.3-r1` | Immutable. Always refers to the same image. |
+| `<version>` | `2026.3` | Mutable. Refers to the latest revision of that version. |
+| `latest` | `latest` | Mutable. Refers to the latest revision of the latest release. |
+
+A new revision is published when the image changes but TeamCity does not, for example to update operating system packages or the bundled JDK with security fixes. All revisions of a version contain the same TeamCity build. Revisions start at `r0`: `2026.3-r0`, `2026.3-r1`, and so on.
+
+A version tag only moves between revisions of that version: `2026.3` never moves to `2026.3.1`.
+
+Platform-specific tags follow the same rules: `2026.3-r1-linux` is immutable, while `2026.3-linux` moves to each new revision.
+
+Use a version tag to receive image updates when you pull. Use a revision tag to keep the image unchanged until you decide to move to a newer revision.
+
 ## How to Use This Image
 
 Pull the TeamCity minimal image from the Docker Hub Repository:
