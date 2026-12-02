@@ -128,14 +128,14 @@ docker run --memory="6g" --cpus=4 -e TEAMCITY_SERVER_MEM_OPTS="-Xmx3g -XX:MaxPer
     jetbrains/teamcity-server
 ```
 
-The details on the known problems in Windows containers are available in the [TeamCity documentation](https://www.jetbrains.com/help/teamcity/known-issues.html#KnownIssues-WindowsDockerContainers).
+The details on the known problems in Windows containers are available in the [TeamCity documentation](https://www.jetbrains.com/help/teamcity/known-issues.html#Windows+Docker+Containers).
 
 ### Database
 
 TeamCity stores a set of users and build results in an SQL database in addition to the Data Directory.
 By default, the TeamCity server uses an internal database stored on the file system under the data directory. However, production use requires an [external database](https://www.jetbrains.com/help/teamcity/set-up-external-database.html).
 
-To use the server for production, make sure to review and apply the [recommendations](https://www.jetbrains.com/help/teamcity/installing-and-configuring-the-teamcity-server.html#InstallingandConfiguringtheTeamCityServer-ConfiguringServerforProductionUse).
+To use the server for production, make sure to review and apply the [recommendations](https://www.jetbrains.com/help/teamcity/configure-server-installation.html#Configuring+Server+for+Production+Use).
 
 ### Build agents
 
@@ -173,7 +173,7 @@ To change the context of the TeamCity app inside a Tomcat container, pass `-e TE
 
 ## Upgrading TeamCity
 
-Make sure to check the generic TeamCity [upgrade instructions](https://www.jetbrains.com/help/teamcity/upgrade.html).
+Make sure to check the generic TeamCity [upgrade instructions](https://www.jetbrains.com/help/teamcity/upgrading-teamcity-server-and-agents.html).
 If you made no changes to the container, you can just stop the running container, pull a newer version of the image, and start the server in it with the usual command.
 If you changed the image, you will need to replicate the changes to the new TeamCity server image. In general, use Docker common sense to perform the upgrade.
 
