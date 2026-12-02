@@ -33,7 +33,7 @@ First, pull the image from the Docker Hub Repository
  
 ### Linux container
 
-Use the following command to start a container with TeamCity server
+Use the following command to start a container with the TeamCity server:
 
 
 
@@ -46,13 +46,13 @@ docker run --name teamcity-server-instance  \
 ```  
 where
 
- - **\<path-to-data-directory>** is the host machine directory to serve as the [TeamCity Data Directory](https://www.jetbrains.com/help/teamcity/teamcity-data-directory.html) where TeamCity stores project settings and build results. Pass an empty directory for the brand new start. If the mapping is not set, you will lose all the TeamCity settings on the container shutdown.
- - **\<path-to-logs-directory>** is the host machine directory to store the TeamCity server logs. The mapping can be omitted, but then the logs will be lost on container shutdown which will make issues investigation impossible.
+ - **\<path-to-data-directory>** is the host machine directory to serve as the [TeamCity Data Directory](https://www.jetbrains.com/help/teamcity/teamcity-data-directory.html) where TeamCity stores project settings and build results. Pass an empty directory for a brand-new start. If the mapping is not set, you will lose all the TeamCity settings on container shutdown.
+ - **\<path-to-logs-directory>** is the host machine directory to store the TeamCity server logs. The mapping can be omitted, but then the logs will be lost on container shutdown, which will make investigating issues impossible.
 
-Due to security reasons, by default, the container is launched under `user 1000`.
+For security reasons, by default, the container is launched under `user 1000`.
 If you need root permissions (`user 0`), a corresponding configuration key could be passed to Docker - `docker run ... --user 0 ... jetbrains/teamcity-server`.
 
-Please, note that the running of Docker Containers under `root` user impose potential security vulnerabilities, including privilege escalation, thus a strong security assessment of the environment 
+Please note that running Docker containers under the `root` user imposes potential security vulnerabilities, including privilege escalation, so a thorough security assessment of the environment 
 is recommended prior to the start-up.
 
 
@@ -97,12 +97,12 @@ docker run --name teamcity-server-instance  \
 
 #### Alternative Tomcat configuration
 
-TeamCity has Tomcat J2EE server under the hood, and if you need to provide an alternative configuration for the TomCat, you can use extra parameter
+TeamCity has a Tomcat J2EE server under the hood. If you need to provide an alternative configuration for Tomcat, you can use an extra parameter:
 ```
 -v /alternative/path/to/conf:/opt/teamcity/conf 
 ```
 
-To get a sample of the current contents of the Tomcat's `conf` directory, use the [`docker cp`](https://docs.docker.com/engine/reference/commandline/cp/) command.
+To get a sample of the current contents of Tomcat's `conf` directory, use the [`docker cp`](https://docs.docker.com/engine/reference/commandline/cp/) command.
 
 ### Windows container
 
@@ -132,7 +132,7 @@ The details on the known problems in Windows containers are available in the [Te
 
 ### Database
 
-TeamCity stores set of users and build results in an SQL database in addition to the Data Directory.
+TeamCity stores a set of users and build results in an SQL database in addition to the Data Directory.
 By default, the TeamCity server uses an internal database stored on the file system under the data directory. However, production use requires an [external database](https://www.jetbrains.com/help/teamcity/set-up-external-database.html).
 
 To use the server for production, make sure to review and apply the [recommendations](https://www.jetbrains.com/help/teamcity/installing-and-configuring-the-teamcity-server.html#InstallingandConfiguringtheTeamCityServer-ConfiguringServerforProductionUse).
@@ -167,14 +167,14 @@ docker run -it --name teamcity-server-instance  \
 ```  
 &nbsp;
 
-Be sure to keep all the local system paths the same with the main server start command.
+Be sure to keep all the local system paths the same as in the main server start command.
 
 To change the context of the TeamCity app inside a Tomcat container, pass `-e TEAMCITY_CONTEXT=/context` to the `docker run` command. The default one is `ROOT`, meaning that the server would be available at `http://host/`.
 
 ## Upgrading TeamCity
 
 Make sure to check the generic TeamCity [upgrade instructions](https://www.jetbrains.com/help/teamcity/upgrade.html).
-If you made no changes to the container, you can just stop the running container, pull a newer version of the image and the server in it via the usual command.
+If you made no changes to the container, you can just stop the running container, pull a newer version of the image, and start the server in it with the usual command.
 If you changed the image, you will need to replicate the changes to the new TeamCity server image. In general, use Docker common sense to perform the upgrade.
 
 ## License
@@ -206,7 +206,7 @@ sudo apt-key adv --fetch-keys https://package.perforce.com/perforce.pubkey
 
 ## Feedback
 
-Report issues of suggestions to the official TeamCity [issue tracker](https://youtrack.jetbrains.com/issues/TW).
+Report issues or suggestions to the official TeamCity [issue tracker](https://youtrack.jetbrains.com/issues/TW).
 
 ## Other TeamCity Images
 * [Minimal Build Agent](https://hub.docker.com/r/jetbrains/teamcity-minimal-agent/)
