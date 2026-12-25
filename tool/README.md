@@ -12,7 +12,7 @@ The program accepts verbs (main options), as well as their configuration (sub-op
 - `build` - Build docker images for session.
 
 ### 1.1.1 Generate Dockerfiles
-`generate` verb specified the necessity to generate Dockerfile. It has the following options:
+`generate` verb specifies the necessity to generate Dockerfiles. It has the following options:
 
 | Option     | short flag | Required | Description                                             |
 |------------|------------|----------|---------------------------------------------------------|
@@ -23,7 +23,7 @@ The program accepts verbs (main options), as well as their configuration (sub-op
 | `dsl`      | `-d`       | false    | Path to directory for teamcity DSL script settings.kts. |
 | `build`    | `-b`       | false    | TeamCity build configuration id.                        |
 | `registry` | `-r`       | false    | TeamCity docker registry id.                            |
-| `verbose`  | `-v`       | false    | Add it for detailed output."                            |
+| `verbose`  | `-v`       | false    | Add it for detailed output.                             |
 
 Example:
 ```
@@ -38,8 +38,8 @@ generate -s configs -f "configs/common.config;configs/local.config;configs/windo
 | `source`  | `-s`       | false    | Path to configuration directory.                                                                                                                     |
 | `files`   | `-f`       | false    | Semicolon separated configuration file. Separator - `;`                                                                                              |
 | `context` | `-c`       | false    | Path to the context directory.                                                                                                                       |
-| `docker`  | `-d`       | false    | The Docker Engine endpoint like tcp://localhost:2375 (defaults: npipe://./pipe/docker_engine fo windows and unix:///var/run/docker.sock for others). |
-| `verbose` | `-v`       | false    | Specified necessity for verbose (detailed) output.                                                                                                   |
+| `docker`  | `-d`       | false    | The Docker Engine endpoint like tcp://localhost:2375 (defaults: npipe://./pipe/docker_engine for Windows and unix:///var/run/docker.sock for others). |
+| `verbose` | `-v`       | false    | Specifies necessity for verbose (detailed) output.                                                                                                   |
 | `regex`   | `-r`       | false    | Regular expression for filtering an internal build graph. Used for development purposes mostly.                                                      |
 
 ## 1.2 Generation of documentation (README files)
@@ -50,7 +50,7 @@ Please, note that the tools are included via `@AddToolToDoc` annotation. Dockerf
 current image (e.g. `teamcity-agent`), as well as files installed from base image (e.g. `teamcity-minimal-agent`).
 
 # 2. Automation utilities
-[Automation utilities](automation/framework) contains utilities that simplify release process. Please, follow the link for the detailed documentation.
+[Automation utilities](automation/framework) contains utilities that simplify the release process. Please, follow the link for the detailed documentation.
 
 # 3. TeamCity Parameters
 

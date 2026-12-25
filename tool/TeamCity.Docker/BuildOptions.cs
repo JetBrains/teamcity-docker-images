@@ -18,7 +18,7 @@ namespace TeamCity.Docker
         [Option('c', "context", Required = false, HelpText = "Path to the context directory.")]
         public string ContextPath { get; set; } = "";
 
-        [Option('d', "docker", Required = false, HelpText = "The Docker Engine endpoint like tcp://localhost:2375 (defaults: npipe://./pipe/docker_engine fo windows and unix:///var/run/docker.sock for others).")]
+        [Option('d', "docker", Required = false, HelpText = "The Docker Engine endpoint like tcp://localhost:2375 (defaults: npipe://./pipe/docker_engine for Windows and unix:///var/run/docker.sock for others).")]
         public string DockerEngineEndpoint { get; set; } = string.Empty;
 
         [Option('v', "verbose", Required = false, HelpText = "Add it for detailed output.")]
